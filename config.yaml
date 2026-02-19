@@ -1,0 +1,66 @@
+project:
+  name: Market Volatility Forecasting
+  random_seed: 42
+
+data:
+  start_date: "2015-01-01"
+  end_date: "2025-12-31"
+  price_policy: raw_ohlc_adjusted_close_returns
+  universe:
+    - SPY
+    - QQQ
+    - IWM
+    - XLB
+    - XLC
+    - XLE
+    - XLF
+    - XLI
+    - XLK
+    - XLP
+    - XLRE
+    - XLU
+    - XLV
+    - XLY
+  raw_dir: data/raw
+  processed_dir: data/processed
+  processed_panel: data/processed/panel.csv
+  allow_per_etf_history: true
+  sample_panel: data/processed/sample_panel.csv
+
+features:
+  return_lags: [1, 2, 5, 10, 20]
+  rolling_windows: [5, 10, 20, 60]
+  moving_average_windows: [5, 10, 20, 60]
+  vol_of_vol_windows: [20]
+  ewma_spans: [20, 60]
+  regime_window: 252
+
+splits:
+  train_end: "2021-12-31"
+  validation_start: "2022-01-01"
+  validation_end: "2023-12-31"
+  test_start: "2024-01-01"
+  test_end: "2025-12-31"
+  walk_forward:
+    train_years: 5
+    validation_months: 12
+    test_months: 12
+    step_months: 12
+
+training:
+  target: target_parkinson_next
+  primary_baseline: baseline_roll20_parkinson
+  models_dir: models
+  reports_dir: reports
+  figures_dir: reports/figures
+  run_random_forest: true
+  run_mlp: true
+  run_mlp_walk_forward: false
+  mlp:
+    hidden_layers: [64, 32]
+    dropout: 0.10
+    learning_rate: 0.001
+    weight_decay: 0.0001
+    batch_size: 256
+    max_epochs: 250
+    patience: 25

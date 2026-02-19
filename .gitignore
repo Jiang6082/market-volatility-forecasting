@@ -1,0 +1,16 @@
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+
+data/raw/*.csv
+data/processed/*.csv
+models/*.joblib
+models/*.pt
+reports/*.csv
+reports/figures/*.png
+
+!.gitkeep
