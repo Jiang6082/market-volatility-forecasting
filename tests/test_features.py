@@ -1,8 +1,8 @@
 import numpy as np
 
-from src.data import make_synthetic_panel
-from src.features import add_features, feature_columns
-from src.targets import add_targets
+from vol_forecast.data import make_synthetic_panel
+from vol_forecast.features import add_features, feature_columns
+from vol_forecast.targets import add_targets
 
 
 def test_feature_columns_are_numeric_and_exclude_targets():

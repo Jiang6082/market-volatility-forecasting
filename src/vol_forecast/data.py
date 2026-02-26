@@ -39,7 +39,7 @@ class CoverageRow:
     missing_values: int
 
 
-def load_config(path: str | Path = "config.yaml") -> dict:
+def load_config(path: str | Path = "configs/default.yaml") -> dict:
     with Path(path).open("r", encoding="utf-8") as handle:
         return yaml.safe_load(handle)
 
@@ -164,8 +164,7 @@ def load_universe(
     force_download: bool = False,
 ) -> pd.DataFrame:
     frames = [
-        download_ticker(ticker, start, end, raw_dir, force=force_download)
-        for ticker in tickers
+        download_ticker(ticker, start, end, raw_dir, force=force_download) for ticker in tickers
     ]
     panel = pd.concat(frames, ignore_index=True)
     panel = panel[(panel["Date"] >= pd.Timestamp(start)) & (panel["Date"] <= pd.Timestamp(end))]

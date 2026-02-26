@@ -47,9 +47,7 @@ def ablation_bar(ablation: pd.DataFrame, path: str | Path) -> None:
     if ablation.empty:
         return
     delta_col = (
-        "delta_vs_full_model_MAE"
-        if "delta_vs_full_model_MAE" in ablation.columns
-        else "delta_MAE"
+        "delta_vs_full_model_MAE" if "delta_vs_full_model_MAE" in ablation.columns else "delta_MAE"
     )
     fig, ax = plt.subplots(figsize=(8, 4.8))
     ablation.sort_values(delta_col, ascending=True)[delta_col].plot(

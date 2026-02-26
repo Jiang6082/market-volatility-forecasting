@@ -1,4 +1,4 @@
-from src.data import build_sample_panel, coverage_report, load_config, make_synthetic_panel
+from vol_forecast.data import build_sample_panel, coverage_report, load_config, make_synthetic_panel
 
 
 def test_coverage_report_includes_expected_business_day_fields():
@@ -9,7 +9,7 @@ def test_coverage_report_includes_expected_business_day_fields():
 
 
 def test_build_sample_panel_uses_config_universe(tmp_path):
-    config = load_config("config.yaml")
+    config = load_config("configs/default.yaml")
     config["data"]["universe"] = ["SPY", "XLF", "XLK"]
     config["data"]["sample_panel"] = str(tmp_path / "sample_panel.csv")
     panel, report = build_sample_panel(config, periods=30)

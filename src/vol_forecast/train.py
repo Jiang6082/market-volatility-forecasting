@@ -7,26 +7,26 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.baselines import BASELINE_COLUMNS, add_baseline_predictions
-from src.data import (
+from vol_forecast.baselines import BASELINE_COLUMNS, add_baseline_predictions
+from vol_forecast.data import (
     build_panel,
     build_sample_panel,
     coverage_report,
     load_config,
     load_processed_panel,
 )
-from src.evaluate import (
+from vol_forecast.evaluate import (
     evaluate_predictions,
     performance_by_etf,
     performance_by_regime,
     regression_metrics,
     write_csv,
 )
-from src.experiment import volatility_targeting_metrics
-from src.features import FEATURE_GROUPS, add_features, feature_columns
-from src.plots import ablation_bar, model_comparison_bar, prediction_vs_actual
-from src.splits import chronological_split, walk_forward_folds
-from src.targets import add_targets, assert_target_alignment
+from vol_forecast.experiment import volatility_targeting_metrics
+from vol_forecast.features import FEATURE_GROUPS, add_features, feature_columns
+from vol_forecast.plots import ablation_bar, model_comparison_bar, prediction_vs_actual
+from vol_forecast.splits import chronological_split, walk_forward_folds
+from vol_forecast.targets import add_targets, assert_target_alignment
 
 
 def set_global_seeds(seed: int) -> None:
@@ -68,7 +68,7 @@ def _fit_named_model(
     seed = int(config["project"].get("random_seed", 42))
     model_dir = Path(config["training"]["models_dir"]) if save_artifacts else None
     if name == "mlp":
-        from src.models import train_mlp
+        from vol_forecast.models import train_mlp
 
         return train_mlp(
             train_df,
@@ -79,7 +79,7 @@ def _fit_named_model(
             seed=seed,
             checkpoint_path=model_dir / "mlp.pt" if model_dir is not None else None,
         )
-    from src.models import fit_sklearn_model
+    from vol_forecast.models import fit_sklearn_model
 
     return fit_sklearn_model(
         name,
@@ -93,7 +93,7 @@ def _fit_named_model(
 
 def _predict_named_model(name: str, model, df: pd.DataFrame, features: list[str]) -> np.ndarray:
     if name == "mlp":
-        from src.models import predict_mlp
+        from vol_forecast.models import predict_mlp
 
         return predict_mlp(model, df, features)
     return _predict_sklearn(model, df, features)
@@ -136,8 +136,10 @@ def run_ablation(
         )
     if not rows:
         return pd.DataFrame()
-    return pd.DataFrame(rows).set_index("feature_group_removed").sort_values(
-        "delta_vs_full_model_MAE", ascending=False
+    return (
+        pd.DataFrame(rows)
+        .set_index("feature_group_removed")
+        .sort_values("delta_vs_full_model_MAE", ascending=False)
     )
 
 
@@ -169,7 +171,9 @@ def run_walk_forward_evaluation(
     folds = walk_forward_folds(model_df, config)
     rows = []
     model_names = _candidate_models(config)
-    if config["training"].get("run_mlp", True) and config["training"].get("run_mlp_walk_forward", False):
+    if config["training"].get("run_mlp", True) and config["training"].get(
+        "run_mlp_walk_forward", False
+    ):
         model_names.append("mlp")
 
     for fold_id, fold in enumerate(folds, start=1):
@@ -236,7 +240,9 @@ def generate_results_markdown(
     test_md = test_metrics.round(6).to_markdown()
     etf_md = etf_metrics.round(6).to_markdown()
     regime_md = regime_metrics.round(6).to_markdown()
-    ablation_md = ablation.round(6).to_markdown() if not ablation.empty else "_No ablation results._"
+    ablation_md = (
+        ablation.round(6).to_markdown() if not ablation.empty else "_No ablation results._"
+    )
     vt_md = (
         volatility_targeting.round(6).to_markdown()
         if not volatility_targeting.empty
@@ -340,12 +346,12 @@ Predicted volatility is used to scale next-day exposure with conservative levera
 """
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser()
     subparsers = parser.add_subparsers(dest="command")
 
     def add_common(subparser: argparse.ArgumentParser) -> None:
-        subparser.add_argument("--config", default="config.yaml")
+        subparser.add_argument("--config", default="configs/default.yaml")
         subparser.add_argument("--force-download", action="store_true")
         subparser.add_argument("--use-processed", action="store_true")
         subparser.add_argument("--sample-data", action="store_true")
@@ -356,7 +362,7 @@ def main() -> None:
     add_common(subparsers.add_parser("download"))
     add_common(subparsers.add_parser("sample-data"))
 
-    argv = sys.argv[1:]
+    argv = list(sys.argv[1:]) if argv is None else list(argv)
     if not argv or argv[0].startswith("-"):
         argv = ["train", *argv]
     args = parser.parse_args(argv)

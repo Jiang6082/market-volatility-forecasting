@@ -1,6 +1,6 @@
-from src.data import make_synthetic_panel
-from src.features import assert_no_future_feature_leakage
-from src.targets import add_targets
+from vol_forecast.data import make_synthetic_panel
+from vol_forecast.features import assert_no_future_feature_leakage
+from vol_forecast.targets import add_targets
 
 
 def test_features_do_not_change_when_future_rows_are_mutated():

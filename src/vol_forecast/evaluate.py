@@ -7,7 +7,9 @@ import pandas as pd
 from scipy.stats import spearmanr
 
 
-def regression_metrics(y_true: pd.Series | np.ndarray, y_pred: pd.Series | np.ndarray) -> dict[str, float]:
+def regression_metrics(
+    y_true: pd.Series | np.ndarray, y_pred: pd.Series | np.ndarray
+) -> dict[str, float]:
     yt = np.asarray(y_true, dtype=float)
     yp = np.asarray(y_pred, dtype=float)
     mask = np.isfinite(yt) & np.isfinite(yp)
@@ -46,7 +48,9 @@ def performance_by_etf(df: pd.DataFrame, target: str, pred_col: str) -> pd.DataF
     return pd.DataFrame(rows).set_index("Ticker").sort_values("MAE")
 
 
-def add_target_regime(df: pd.DataFrame, target: str, low_q: float = 0.33, high_q: float = 0.67) -> pd.DataFrame:
+def add_target_regime(
+    df: pd.DataFrame, target: str, low_q: float = 0.33, high_q: float = 0.67
+) -> pd.DataFrame:
     out = df.copy()
     low = out[target].quantile(low_q)
     high = out[target].quantile(high_q)

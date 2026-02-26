@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.evaluate import regression_metrics
+from vol_forecast.evaluate import regression_metrics
 
 
 def test_regression_metrics_perfect_prediction():

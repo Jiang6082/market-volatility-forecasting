@@ -1,9 +1,8 @@
-
-from src.baselines import add_baseline_predictions
-from src.data import make_synthetic_panel
-from src.features import add_features, feature_columns
-from src.splits import chronological_split, walk_forward_folds
-from src.targets import add_targets
+from vol_forecast.baselines import add_baseline_predictions
+from vol_forecast.data import make_synthetic_panel
+from vol_forecast.features import add_features, feature_columns
+from vol_forecast.splits import chronological_split, walk_forward_folds
+from vol_forecast.targets import add_targets
 
 
 def _model_frame():
@@ -26,12 +25,25 @@ def test_chronological_split_orders_periods():
         "test_end": dates[test_end_idx],
     }
     split = chronological_split(df, cfg)
-    assert split.train.index.get_level_values("Date").max() < split.validation.index.get_level_values("Date").min()
-    assert split.validation.index.get_level_values("Date").max() < split.test.index.get_level_values("Date").min()
+    assert (
+        split.train.index.get_level_values("Date").max()
+        < split.validation.index.get_level_values("Date").min()
+    )
+    assert (
+        split.validation.index.get_level_values("Date").max()
+        < split.test.index.get_level_values("Date").min()
+    )
 
 
 def test_walk_forward_folds_have_test_rows():
     df = _model_frame()
-    cfg = {"walk_forward": {"train_years": 0, "validation_months": 1, "test_months": 1, "step_months": 1}}
+    cfg = {
+        "walk_forward": {
+            "train_years": 0,
+            "validation_months": 1,
+            "test_months": 1,
+            "step_months": 1,
+        }
+    }
     folds = walk_forward_folds(df, cfg)
     assert all(len(fold.test) > 0 for fold in folds)

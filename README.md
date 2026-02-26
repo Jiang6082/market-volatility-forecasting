@@ -38,25 +38,32 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -e ".[data,dev]"
 pytest
-python -m src.train sample-data
-python -m src.train train --config config.yaml
+python -m vol_forecast.train sample-data
+python -m vol_forecast.train train --config configs/default.yaml
 ```
 
 `sample-data` creates a deterministic synthetic panel for quick smoke tests. The full `train` command downloads or reuses cached ETF CSVs, builds features, trains models, writes report CSVs, creates plots, saves model artifacts, and refreshes `RESULTS.md`.
 
+PyTorch is only required to train the MLP; install it when needed with `pip install -e ".[torch]"`.
+
 ## CLI Commands
 
+Staged pipeline (each script is a thin wrapper over the `vol_forecast.train` subcommands):
+
 ```bash
-python -m src.train sample-data
-python -m src.train download --config config.yaml
-python -m src.train features --config config.yaml --use-processed
-python -m src.train train --config config.yaml
+python scripts/download_data.py --config configs/default.yaml   # 1. raw OHLCV -> data/raw
+python scripts/build_dataset.py --config configs/default.yaml   # 2. targets + features -> data/processed
+python scripts/run_backtest.py  --config configs/default.yaml   # 3. train + evaluate all models
+python scripts/build_report.py                                  # 4. build reports/dashboard.html
 ```
 
-For backwards compatibility, this also works:
+Equivalent module entry point:
 
 ```bash
-python -m src.train --config config.yaml
+python -m vol_forecast.train sample-data
+python -m vol_forecast.train download --config configs/default.yaml
+python -m vol_forecast.train features --config configs/default.yaml --use-processed
+python -m vol_forecast.train train --config configs/default.yaml
 ```
 
 ## Repository Layout
@@ -67,22 +74,29 @@ market-volatility-forecasting/
 |-- RESULTS.md
 |-- requirements.txt
 |-- pyproject.toml
-|-- config.yaml
+|-- configs/
+|   `-- default.yaml
 |-- data/
 |   |-- raw/
 |   `-- processed/
 |-- notebooks/
+|-- scripts/
+|   |-- download_data.py
+|   |-- build_dataset.py
+|   |-- run_backtest.py
+|   `-- build_report.py
 |-- src/
-|   |-- data.py
-|   |-- targets.py
-|   |-- features.py
-|   |-- splits.py
-|   |-- baselines.py
-|   |-- models.py
-|   |-- train.py
-|   |-- evaluate.py
-|   |-- experiment.py
-|   `-- plots.py
+|   `-- vol_forecast/
+|       |-- data.py
+|       |-- targets.py
+|       |-- features.py
+|       |-- splits.py
+|       |-- baselines.py
+|       |-- models.py
+|       |-- train.py
+|       |-- evaluate.py
+|       |-- experiment.py
+|       `-- plots.py
 `-- tests/
 ```
 

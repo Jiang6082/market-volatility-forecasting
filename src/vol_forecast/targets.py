@@ -46,7 +46,9 @@ def assert_target_alignment(panel_with_targets: pd.DataFrame, atol: float = 1e-1
             atol=atol,
             rtol=0,
         ):
-            raise AssertionError(f"{ticker}: absolute-return target is not shifted by exactly one row")
+            raise AssertionError(
+                f"{ticker}: absolute-return target is not shifted by exactly one row"
+            )
         if not np.allclose(
             g["target_log_return_next"].dropna(),
             expected_log.dropna(),

@@ -1,7 +1,7 @@
 import numpy as np
 
-from src.data import make_synthetic_panel
-from src.targets import add_targets, assert_target_alignment, parkinson_volatility
+from vol_forecast.data import make_synthetic_panel
+from vol_forecast.targets import add_targets, assert_target_alignment, parkinson_volatility
 
 
 def test_parkinson_formula_matches_definition():

@@ -20,15 +20,15 @@ def chronological_split(df: pd.DataFrame, config: dict) -> ChronologicalSplit:
         (dates >= pd.Timestamp(cfg["validation_start"]))
         & (dates <= pd.Timestamp(cfg["validation_end"]))
     ]
-    test = df[
-        (dates >= pd.Timestamp(cfg["test_start"]))
-        & (dates <= pd.Timestamp(cfg["test_end"]))
-    ]
+    test = df[(dates >= pd.Timestamp(cfg["test_start"])) & (dates <= pd.Timestamp(cfg["test_end"]))]
     if min(len(train), len(validation), len(test)) == 0:
         raise ValueError(
             f"Empty split detected: train={len(train)}, validation={len(validation)}, test={len(test)}"
         )
-    if train.index.get_level_values("Date").max() >= validation.index.get_level_values("Date").min():
+    if (
+        train.index.get_level_values("Date").max()
+        >= validation.index.get_level_values("Date").min()
+    ):
         raise ValueError("Train period must end before validation starts")
     if validation.index.get_level_values("Date").max() >= test.index.get_level_values("Date").min():
         raise ValueError("Validation period must end before test starts")
@@ -44,7 +44,9 @@ def walk_forward_folds(df: pd.DataFrame, config: dict) -> list[ChronologicalSpli
     while True:
         train_end = start + pd.DateOffset(years=int(cfg["train_years"])) - pd.Timedelta(days=1)
         val_start = train_end + pd.Timedelta(days=1)
-        val_end = val_start + pd.DateOffset(months=int(cfg["validation_months"])) - pd.Timedelta(days=1)
+        val_end = (
+            val_start + pd.DateOffset(months=int(cfg["validation_months"])) - pd.Timedelta(days=1)
+        )
         test_start = val_end + pd.Timedelta(days=1)
         test_end = test_start + pd.DateOffset(months=int(cfg["test_months"])) - pd.Timedelta(days=1)
         if test_start > max_date:

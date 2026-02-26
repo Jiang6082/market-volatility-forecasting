@@ -88,7 +88,9 @@ def _per_ticker_features(group: pd.DataFrame, cfg: dict) -> pd.DataFrame:
         g[f"rolling_vol_{window}"] = g["log_return_1"].rolling(window, min_periods=window).std()
         downside = g["log_return_1"].where(g["log_return_1"] < 0, 0.0)
         g[f"downside_vol_{window}"] = downside.rolling(window, min_periods=window).std()
-        g[f"rolling_mean_return_{window}"] = g["log_return_1"].rolling(window, min_periods=window).mean()
+        g[f"rolling_mean_return_{window}"] = (
+            g["log_return_1"].rolling(window, min_periods=window).mean()
+        )
         g[f"rolling_hl_range_{window}"] = hl_range.rolling(window, min_periods=window).mean()
         g[f"volume_zscore_{window}"] = _safe_zscore(g["Volume"], window)
         g[f"rolling_turnover_{window}"] = np.log(
@@ -122,7 +124,9 @@ def _per_ticker_features(group: pd.DataFrame, cfg: dict) -> pd.DataFrame:
 def add_features(panel_with_targets: pd.DataFrame, config: dict | None = None) -> pd.DataFrame:
     cfg = (config or {}).get("features", config or {})
     df = panel_with_targets.copy().sort_index()
-    pieces = [_per_ticker_features(group, cfg) for _, group in df.groupby(level="Ticker", sort=False)]
+    pieces = [
+        _per_ticker_features(group, cfg) for _, group in df.groupby(level="Ticker", sort=False)
+    ]
     out = pd.concat(pieces).sort_index()
 
     if "SPY" not in out.index.get_level_values("Ticker"):
@@ -157,9 +161,7 @@ def feature_columns(df: pd.DataFrame) -> list[str]:
         "target_log_return_next",
     }
     return [
-        col
-        for col in df.columns
-        if col not in excluded and pd.api.types.is_numeric_dtype(df[col])
+        col for col in df.columns if col not in excluded and pd.api.types.is_numeric_dtype(df[col])
     ]
 
 

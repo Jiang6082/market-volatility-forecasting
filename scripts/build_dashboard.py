@@ -98,9 +98,9 @@ def main() -> None:
     model_cards = "\n".join(
         f"""
         <div class="bar-row">
-          <span class="bar-label">{row['Model']}</span>
-          <div class="bar-track"><div class="bar-fill" style="width:{row['MAE'] / max_mae * 100:.2f}%"></div></div>
-          <span class="bar-value">{row['MAE']:.6f}</span>
+          <span class="bar-label">{row["Model"]}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:{row["MAE"] / max_mae * 100:.2f}%"></div></div>
+          <span class="bar-value">{row["MAE"]:.6f}</span>
         </div>
         """
         for _, row in model_rows.iterrows()

@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from src.experiment import volatility_targeting_metrics
+from vol_forecast.experiment import volatility_targeting_metrics
 
 
 def test_volatility_targeting_metrics_are_finite():
