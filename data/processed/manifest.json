@@ -1,0 +1,175 @@
+{
+  "date_end": "2025-12-31",
+  "date_start": "2015-01-02",
+  "files": {
+    "data/processed/panel.csv": {
+      "bytes": 4388435,
+      "sha256": "cbbf119ee6b6466ede761e5d6db4506498b150d846dbef572902354373ca9d1e"
+    },
+    "data/processed/panel.parquet": {
+      "bytes": 1400129,
+      "sha256": "ec47f69bded4fcbb9d516c78b1cc0b6bbfd471bd7f510d86a9583300b97337c1"
+    },
+    "data/raw/DIA.csv": {
+      "bytes": 313923,
+      "sha256": "88cc3d255071f86a0c91bf358648d6be3019396c23f4a48699e1e591e8d76752"
+    },
+    "data/raw/IWM.csv": {
+      "bytes": 318507,
+      "sha256": "b560a801cbc2964e35260f1c20c02ed48bd132cb7682cca43f2bcde6bab8920a"
+    },
+    "data/raw/QQQ.csv": {
+      "bytes": 314427,
+      "sha256": "02a69ae14149ae8fcac0e955185b57a1b9e8b52b862210c067af85681ea7c0a1"
+    },
+    "data/raw/SPY.csv": {
+      "bytes": 312839,
+      "sha256": "a27afcf75cf8009c2171deefe864c7525b5f71af44d97e8f5eb0f9b404ec11af"
+    },
+    "data/raw/XLB.csv": {
+      "bytes": 315086,
+      "sha256": "4bd9bf8e40187374c84229c29134eaf02e52c085064492a6561cc120ae2dfb16"
+    },
+    "data/raw/XLE.csv": {
+      "bytes": 315245,
+      "sha256": "225b6cb1f020bce4029d0bfdf0f9cbf90c74d26c14979ea298ddf9905f9b9842"
+    },
+    "data/raw/XLF.csv": {
+      "bytes": 317216,
+      "sha256": "fc2500ee4f0bff5adbc447409b570387d68318f702ee7d375835fc062396d8cc"
+    },
+    "data/raw/XLI.csv": {
+      "bytes": 310861,
+      "sha256": "4bc1dd0c24203d9e94d6c17033ab5575fefe61fb5e5167d2cb07a82daaf388b6"
+    },
+    "data/raw/XLK.csv": {
+      "bytes": 313940,
+      "sha256": "b8df7d0b3b22d83791e4c3544c17a1b672269b34a66710e16b4672cb22d84537"
+    },
+    "data/raw/XLP.csv": {
+      "bytes": 309148,
+      "sha256": "440df211931c3f988e7deac5e5aaddd97b59385f91a4c6747cb9332b505a1248"
+    },
+    "data/raw/XLRE.csv": {
+      "bytes": 292747,
+      "sha256": "bfb061cd81faae6acc839830a894340da0b1cd203bbb4aae708efb39edff37ed"
+    },
+    "data/raw/XLU.csv": {
+      "bytes": 316220,
+      "sha256": "19c10c1743ac9370d4c4e68930e221517b8825435ee1189b465aa30eab94cc1a"
+    },
+    "data/raw/XLV.csv": {
+      "bytes": 311880,
+      "sha256": "3fad7ddb528d01f2d6497e7427035c1273a61c2e64636f1195a91bd104231765"
+    },
+    "data/raw/XLY.csv": {
+      "bytes": 310259,
+      "sha256": "39674f0537e0a75c5e177f446c10f6f58c732b41adae59e38ae7ed9a572ea3fb"
+    }
+  },
+  "provider": "yfinance",
+  "retrieved_at": "2026-08-06T17:44:13Z",
+  "row_count": 38531,
+  "tickers": {
+    "DIA": {
+      "end": "2025-12-31",
+      "missing_values": 0,
+      "rows": 2766,
+      "start": "2015-01-02"
+    },
+    "IWM": {
+      "end": "2025-12-31",
+      "missing_values": 0,
+      "rows": 2766,
+      "start": "2015-01-02"
+    },
+    "QQQ": {
+      "end": "2025-12-31",
+      "missing_values": 0,
+      "rows": 2766,
+      "start": "2015-01-02"
+    },
+    "SPY": {
+      "end": "2025-12-31",
+      "missing_values": 0,
+      "rows": 2766,
+      "start": "2015-01-02"
+    },
+    "XLB": {
+      "end": "2025-12-31",
+      "missing_values": 0,
+      "rows": 2766,
+      "start": "2015-01-02"
+    },
+    "XLE": {
+      "end": "2025-12-31",
+      "missing_values": 0,
+      "rows": 2766,
+      "start": "2015-01-02"
+    },
+    "XLF": {
+      "end": "2025-12-31",
+      "missing_values": 0,
+      "rows": 2766,
+      "start": "2015-01-02"
+    },
+    "XLI": {
+      "end": "2025-12-31",
+      "missing_values": 0,
+      "rows": 2766,
+      "start": "2015-01-02"
+    },
+    "XLK": {
+      "end": "2025-12-31",
+      "missing_values": 0,
+      "rows": 2766,
+      "start": "2015-01-02"
+    },
+    "XLP": {
+      "end": "2025-12-31",
+      "missing_values": 0,
+      "rows": 2766,
+      "start": "2015-01-02"
+    },
+    "XLRE": {
+      "end": "2025-12-31",
+      "missing_values": 0,
+      "rows": 2573,
+      "start": "2015-10-08"
+    },
+    "XLU": {
+      "end": "2025-12-31",
+      "missing_values": 0,
+      "rows": 2766,
+      "start": "2015-01-02"
+    },
+    "XLV": {
+      "end": "2025-12-31",
+      "missing_values": 0,
+      "rows": 2766,
+      "start": "2015-01-02"
+    },
+    "XLY": {
+      "end": "2025-12-31",
+      "missing_values": 0,
+      "rows": 2766,
+      "start": "2015-01-02"
+    }
+  },
+  "universe": [
+    "DIA",
+    "IWM",
+    "QQQ",
+    "SPY",
+    "XLB",
+    "XLE",
+    "XLF",
+    "XLI",
+    "XLK",
+    "XLP",
+    "XLRE",
+    "XLU",
+    "XLV",
+    "XLY"
+  ]
+}
