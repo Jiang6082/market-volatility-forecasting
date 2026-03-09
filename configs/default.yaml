@@ -47,6 +47,19 @@ features:
   ewma_spans: [20, 60]
   regime_window: 252
 
+# Target definition (Phase 3). Primary = next-day Garman-Klass variance.
+# Modelled in log-variance space with a safe inverse (wired into models in a
+# later phase); converted to volatility only for presentation.
+target:
+  primary: garman_klass       # garman_klass | parkinson | squared_return
+  robustness:
+    - parkinson               # Parkinson range variance
+    - squared_return          # squared close-to-close log return
+  horizon_days: 1             # forecast t+1 from information through t
+  space: log_variance         # log_variance | variance
+  positive_floor: 1.0e-12     # floor used when working in variance space
+  present_as: volatility      # variance -> volatility for presentation only
+
 splits:
   train_end: "2021-12-31"
   validation_start: "2022-01-01"
@@ -60,6 +73,9 @@ splits:
     step_months: 12
 
 training:
+  # NOTE: legacy pipeline target. The spec-facing primary is target.primary
+  # (Garman-Klass) above; the training pipeline is switched onto it in the
+  # models/metrics phases (5-8), at which point this key is retired.
   target: target_parkinson_next
   primary_baseline: baseline_roll20_parkinson
   models_dir: models

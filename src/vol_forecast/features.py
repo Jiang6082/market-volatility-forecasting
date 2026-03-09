@@ -149,19 +149,15 @@ def add_features(panel_with_targets: pd.DataFrame, config: dict | None = None) -
 
 
 def feature_columns(df: pd.DataFrame) -> list[str]:
-    excluded = {
-        "Open",
-        "High",
-        "Low",
-        "Close",
-        "Adj Close",
-        "Volume",
-        "target_parkinson_next",
-        "target_abs_return_next",
-        "target_log_return_next",
-    }
+    excluded = {"Open", "High", "Low", "Close", "Adj Close", "Volume"}
     return [
-        col for col in df.columns if col not in excluded and pd.api.types.is_numeric_dtype(df[col])
+        col
+        for col in df.columns
+        # Any next-day label column (``target_*``) is a forecast target, never a
+        # feature; excluding by prefix keeps new targets from leaking in.
+        if col not in excluded
+        and not col.startswith("target_")
+        and pd.api.types.is_numeric_dtype(df[col])
     ]
 
 
