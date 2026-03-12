@@ -40,12 +40,18 @@ data:
   sample_panel: data/processed/sample_panel.csv
 
 features:
-  return_lags: [1, 2, 5, 10, 20]
-  rolling_windows: [5, 10, 20, 60]
-  moving_average_windows: [5, 10, 20, 60]
-  vol_of_vol_windows: [20]
-  ewma_spans: [20, 60]
-  regime_window: 252
+  return_lags: [1, 2, 5, 10, 21]
+  realized_vol_windows: [5, 10, 21, 63]
+  moving_average_windows: [5, 10, 21, 63]
+  volume_windows: [5, 10, 21, 63]
+  hv_windows: [21, 63]            # Garman-Klass / Parkinson historical-vol windows
+  ewma_spans: [21, 63]
+  vol_of_vol_windows: [21]
+  har_components: { daily: 1, weekly: 5, monthly: 22 }
+  beta_corr_window: 63           # rolling beta/correlation to SPY
+  regime_window: 252             # SPY high-vol regime lookback
+  regime_quantile_window: 252    # trailing vol-quantile lookback
+  drawdown_window: 63
 
 # Target definition (Phase 3). Primary = next-day Garman-Klass variance.
 # Modelled in log-variance space with a safe inverse (wired into models in a
