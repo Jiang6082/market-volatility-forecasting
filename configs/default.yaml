@@ -77,6 +77,17 @@ splits:
     validation_months: 12
     test_months: 12
     step_months: 12
+  # Headline protocol (Phase 5): expanding training window, rolling validation
+  # window before each test, contiguous non-overlapping test windows.
+  # Initial train+validation span 2015-2019; out-of-sample evaluation from 2020.
+  expanding:
+    train_start: "2015-01-01"
+    eval_start: "2020-01-01"     # first out-of-sample test window begins here
+    eval_end: "2025-12-31"
+    validation_months: 12        # rolling validation window before each test
+    test_months: 3               # quarterly refit (set to 1 for monthly)
+    step_months: 3               # = test_months -> contiguous, non-overlapping
+    embargo_days: 0
 
 training:
   # NOTE: legacy pipeline target. The spec-facing primary is target.primary
