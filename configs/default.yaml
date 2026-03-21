@@ -90,18 +90,25 @@ splits:
     embargo_days: 0
 
 training:
-  # NOTE: legacy pipeline target. The spec-facing primary is target.primary
-  # (Garman-Klass) above; the training pipeline is switched onto it in the
-  # models/metrics phases (5-8), at which point this key is retired.
-  target: target_parkinson_next
-  primary_baseline: baseline_roll20_parkinson
   models_dir: models
   reports_dir: reports
   figures_dir: reports/figures
-  run_random_forest: true
-  run_mlp: true
-  run_mlp_walk_forward: false
-  mlp:
+
+# Model registry (Phases 6-7). The backtest trains the enabled models on the
+# primary target (target.primary) under the expanding walk-forward protocol.
+models:
+  enabled: [persistence, rolling_mean, har_ols, ridge, gbrt, mlp]
+  rolling_mean:
+    source_col: har_monthly       # trailing 22-day mean of daily GK variance
+  ridge:
+    alphas: [0.01, 0.1, 1.0, 10.0, 100.0]
+  gbrt:                           # scikit-learn HistGradientBoosting (Phase 7)
+    grid:
+      learning_rate: [0.05, 0.1]
+      max_depth: [2, 3]
+      max_iter: [300, 600]
+    l2_regularization: 0.0
+  mlp:                            # compact PyTorch MLP (Phase 7)
     hidden_layers: [64, 32]
     dropout: 0.10
     learning_rate: 0.001
@@ -109,3 +116,5 @@ training:
     batch_size: 256
     max_epochs: 250
     patience: 25
+    device: cpu
+    seed: 0
