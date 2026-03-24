@@ -55,6 +55,25 @@ def prediction_cap(train_target, config: dict, factor: float = 50.0) -> float:
     return max(train_max, positive_floor(config)) * float(factor)
 
 
+def prediction_bounds(train_target, config: dict, factor: float = 50.0) -> tuple[float, float]:
+    """Plausible [lower, upper] variance range: the observed training range
+    widened by ``factor`` on each side.
+
+    Applied uniformly to every log-variance model so predictions can never fall
+    far outside historically observed variance. The lower bound in particular
+    stops a model from emitting a near-zero variance that would make QLIKE
+    explode; the factor is generous, so only genuine outliers are clipped.
+    """
+    y = np.asarray(train_target, dtype=float)
+    y = y[np.isfinite(y) & (y > 0)]
+    floor = positive_floor(config)
+    if y.size == 0:
+        return floor, floor * factor
+    lower = max(float(y.min()) / float(factor), floor)
+    upper = float(y.max()) * float(factor)
+    return lower, upper
+
+
 class VolModel(ABC):
     """Base class for all volatility-forecasting models."""
 

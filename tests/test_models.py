@@ -73,6 +73,6 @@ def test_persistence_equals_current_day_gk_variance():
 
 
 def test_registry_skips_unregistered_models():
-    cfg = {**CONFIG, "models": {"enabled": ["persistence", "gbrt", "mlp", "ridge"]}}
+    cfg = {**CONFIG, "models": {"enabled": ["persistence", "randomforest", "ridge"]}}
     names = [n for n, _ in build_models(cfg)]
-    assert names == ["persistence", "ridge"]  # gbrt/mlp not registered until Phase 7
+    assert names == ["persistence", "ridge"]  # unknown names are skipped

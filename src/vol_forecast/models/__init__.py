@@ -8,7 +8,9 @@ from __future__ import annotations
 
 from vol_forecast.models.base import VolModel
 from vol_forecast.models.baselines import PersistenceBaseline, RollingMeanBaseline
+from vol_forecast.models.boosting import GBRTModel
 from vol_forecast.models.linear import HARModel, RidgeModel
+from vol_forecast.models.mlp import MLPModel
 
 __all__ = [
     "VolModel",
@@ -16,9 +18,15 @@ __all__ = [
     "RollingMeanBaseline",
     "HARModel",
     "RidgeModel",
+    "GBRTModel",
+    "MLPModel",
     "build_models",
     "MODEL_FACTORIES",
 ]
+
+
+def _seed(config: dict) -> int:
+    return int(config.get("project", {}).get("random_seed", 0))
 
 
 def _ridge(config: dict) -> RidgeModel:
@@ -31,14 +39,25 @@ def _rolling_mean(config: dict) -> RollingMeanBaseline:
     return RollingMeanBaseline(source_col=col)
 
 
+def _gbrt(config: dict) -> GBRTModel:
+    cfg = config.get("models", {}).get("gbrt", {})
+    return GBRTModel(grid=cfg.get("grid"), l2=cfg.get("l2_regularization", 0.0), seed=_seed(config))
+
+
+def _mlp(config: dict) -> MLPModel:
+    return MLPModel(params=config.get("models", {}).get("mlp", {}), seed=_seed(config))
+
+
 MODEL_FACTORIES: dict[str, callable] = {
     "persistence": lambda config: PersistenceBaseline(),
     "rolling_mean": _rolling_mean,
     "har_ols": lambda config: HARModel(),
     "ridge": _ridge,
+    "gbrt": _gbrt,
+    "mlp": _mlp,
 }
 
-_DEFAULT_ENABLED = ["persistence", "rolling_mean", "har_ols", "ridge"]
+_DEFAULT_ENABLED = ["persistence", "rolling_mean", "har_ols", "ridge", "gbrt", "mlp"]
 
 
 def build_models(config: dict) -> list[tuple[str, VolModel]]:
