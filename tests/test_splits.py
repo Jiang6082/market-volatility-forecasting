@@ -1,14 +1,14 @@
-from vol_forecast.baselines import add_baseline_predictions
 from vol_forecast.data import make_synthetic_panel
 from vol_forecast.features import add_features, feature_columns
 from vol_forecast.splits import chronological_split, walk_forward_folds
-from vol_forecast.targets import add_targets
+from vol_forecast.targets import add_targets, resolve_target_column
 
 
 def _model_frame():
-    df = add_baseline_predictions(add_features(add_targets(make_synthetic_panel(periods=180))))
+    df = add_features(add_targets(make_synthetic_panel(periods=180)), {"features": {}})
     cols = feature_columns(df)
-    return df.dropna(subset=["target_parkinson_next", *cols])
+    tgt = resolve_target_column({"target": {"primary": "garman_klass"}})
+    return df.dropna(subset=[tgt, *cols])
 
 
 def test_chronological_split_orders_periods():
