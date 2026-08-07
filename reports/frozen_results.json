@@ -1,7 +1,22 @@
 {
-  "best_model": "mlp",
-  "best_qlike": 0.3104392909212326,
+  "best_model": "ensemble",
+  "best_qlike": 0.2851824688627374,
   "bootstrap_ci": {
+    "egarch": {
+      "QLIKE": 0.37719,
+      "ci_high": 0.391551,
+      "ci_low": 0.363539
+    },
+    "ensemble": {
+      "QLIKE": 0.285182,
+      "ci_high": 0.305752,
+      "ci_low": 0.265716
+    },
+    "garch": {
+      "QLIKE": 0.366448,
+      "ci_high": 0.380531,
+      "ci_low": 0.351763
+    },
     "gbrt": {
       "QLIKE": 0.31552,
       "ci_high": 0.343588,
@@ -33,9 +48,30 @@
       "ci_low": 0.325271
     }
   },
-  "code_sha256": "2662489ed98790abfa1e78cb85000a8261f53a48dbfe6e0957e1b4a8008e7b36",
+  "code_sha256": "d4aacc037dc097f8f3460230dd4669877e878fd57f3b32a0357b85f63ad10b5c",
   "dataset_sha256": "e56721b9e303f9aa13415b2932a314e81fe97f098a1bbccf321723347b58b55a",
   "metrics_overall": {
+    "egarch": {
+      "MAE": 0.000115,
+      "N": 21098.0,
+      "QLIKE": 0.37719,
+      "RMSE": 0.000283,
+      "Spearman": 0.616425
+    },
+    "ensemble": {
+      "MAE": 0.000131,
+      "N": 21098.0,
+      "QLIKE": 0.285182,
+      "RMSE": 0.002195,
+      "Spearman": 0.712033
+    },
+    "garch": {
+      "MAE": 0.000126,
+      "N": 21098.0,
+      "QLIKE": 0.366448,
+      "RMSE": 0.000329,
+      "Spearman": 0.619258
+    },
     "gbrt": {
       "MAE": 7.6e-05,
       "N": 21098.0,
