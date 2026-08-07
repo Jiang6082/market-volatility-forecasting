@@ -127,3 +127,10 @@ reporting:
   bootstrap_samples: 1000
   regime_quantiles: [0.33, 0.66]
   calibration_deciles: 10
+
+# Educational volatility-targeting study (Phase 13). NOT a trading strategy.
+economics:
+  target_annual_vol: 0.10       # constant annualized vol target
+  transaction_cost_bps: 1.0     # linear cost on daily turnover
+  leverage_cap: 2.0             # long-only, capped exposure
+  trading_days: 252
