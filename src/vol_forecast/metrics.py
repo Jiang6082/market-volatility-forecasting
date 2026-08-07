@@ -100,6 +100,63 @@ def diebold_mariano(
     return {"dm_stat": float(dm), "p_value": p, "mean_loss_diff": float(d.mean())}
 
 
+def _newey_west_lrv(d: np.ndarray, lags: int) -> float:
+    """Bartlett-kernel Newey-West long-run variance of a loss-difference series."""
+    n = d.size
+    dm = d - d.mean()
+    lrv = float(np.dot(dm, dm) / n)  # gamma_0
+    for k in range(1, lags + 1):
+        gamma_k = float(np.dot(dm[k:], dm[:-k]) / n)
+        weight = 1.0 - k / (lags + 1)
+        lrv += 2.0 * weight * gamma_k
+    return max(lrv, 1e-18)
+
+
+def diebold_mariano_hac(
+    y_true, pred_a, pred_b, loss: str = "qlike", horizon: int = 1, floor: float = _FLOOR
+) -> dict[str, float]:
+    """HAC (Newey-West) Diebold-Mariano for multi-step / overlapping forecasts.
+
+    Uses ``horizon - 1`` Bartlett lags (the overlap of an h-step forecast) and
+    the Harvey-Leybourne-Newbold small-sample correction, comparing to a
+    t(n-1) distribution. A negative statistic favours model A.
+    """
+    yt = np.asarray(y_true, float)
+    pa = np.asarray(pred_a, float)
+    pb = np.asarray(pred_b, float)
+    mask = np.isfinite(yt) & np.isfinite(pa) & np.isfinite(pb)
+    yt, pa, pb = yt[mask], pa[mask], pb[mask]
+    if loss == "qlike":
+        d = qlike_series(yt, pa, floor) - qlike_series(yt, pb, floor)
+    elif loss == "se":
+        yt_c = np.clip(yt, floor, None)
+        d = (yt_c - np.clip(pa, floor, None)) ** 2 - (yt_c - np.clip(pb, floor, None)) ** 2
+    else:
+        raise ValueError(f"Unknown loss {loss!r}")
+    n = d.size
+    h = max(1, int(horizon))
+    lags = h - 1
+    if n < max(8, 2 * h) or np.allclose(d.std(), 0.0):
+        return {
+            "dm_stat": float("nan"),
+            "p_value": float("nan"),
+            "mean_loss_diff": float(d.mean()) if n else float("nan"),
+            "hac_lags": lags,
+        }
+    lrv = _newey_west_lrv(d, lags)
+    dm_stat = d.mean() / np.sqrt(lrv / n)
+    # Harvey-Leybourne-Newbold small-sample correction.
+    hln = np.sqrt(max((n + 1 - 2 * h + h * (h - 1) / n) / n, 1e-8))
+    dm_corrected = dm_stat * hln
+    p = float(2 * stats.t.sf(abs(dm_corrected), df=n - 1))
+    return {
+        "dm_stat": float(dm_corrected),
+        "p_value": p,
+        "mean_loss_diff": float(d.mean()),
+        "hac_lags": lags,
+    }
+
+
 def metrics_by_group(
     df: pd.DataFrame, y_true_col: str, pred_col: str, group_col: str, floor: float = _FLOOR
 ) -> pd.DataFrame:

@@ -16,7 +16,7 @@ import pandas as pd
 from vol_forecast.backtest import model_columns, walk_forward_predict
 from vol_forecast.dataset import load_or_build_panel
 from vol_forecast.features import add_features, feature_columns
-from vol_forecast.metrics import all_metrics
+from vol_forecast.metrics import all_metrics, diebold_mariano_hac
 from vol_forecast.targets import add_targets, drop_rows_without_target, garman_klass_variance
 
 # Lighter default model set for the horizon sweep (MLP omitted for runtime).
@@ -60,3 +60,41 @@ def run_multi_horizon(
             m: all_metrics(preds["y_true"], preds[m])["QLIKE"] for m in models
         }
     return pd.DataFrame(columns).sort_values(f"h{horizons[0]}_QLIKE")
+
+
+def run_hac_dm(
+    config: dict,
+    horizons=(5, 21),
+    benchmarks=("persistence", "har_ols"),
+    enabled: list[str] | None = None,
+) -> pd.DataFrame:
+    """HAC-corrected Diebold-Mariano of the best model vs benchmarks per horizon.
+
+    Because the h-day-average target overlaps across consecutive dates, the loss
+    differential is autocorrelated; DM uses Newey-West with ``horizon-1`` lags.
+    """
+    cfg = copy.deepcopy(config)
+    cfg.setdefault("models", {})["enabled"] = enabled or _DEFAULT_HORIZON_MODELS
+    rows = []
+    for h in horizons:
+        frame, features, target_col = build_horizon_frame(cfg, h)
+        preds = walk_forward_predict(frame, features, target_col, cfg)
+        models = model_columns(preds)
+        qlike = {m: all_metrics(preds["y_true"], preds[m])["QLIKE"] for m in models}
+        best = min(qlike, key=qlike.get)
+        for b in benchmarks:
+            if b in preds.columns and b != best:
+                dm = diebold_mariano_hac(
+                    preds["y_true"], preds[best], preds[b], loss="qlike", horizon=h
+                )
+                rows.append(
+                    {
+                        "horizon": h,
+                        "best_model": best,
+                        "benchmark": b,
+                        "dm_stat_hac": dm["dm_stat"],
+                        "p_value": dm["p_value"],
+                        "hac_lags": dm["hac_lags"],
+                    }
+                )
+    return pd.DataFrame(rows)
