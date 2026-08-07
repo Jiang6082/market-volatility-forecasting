@@ -1,0 +1,5 @@
+,cached_rows,yfinance_refetch_corr,yfinance_refetch_maxdiff,yfinance_refetch_status,stooq_corr,stooq_maxdiff,stooq_status
+SPY,2766,0.9999999997808305,1.2309663564025186e-06,ok,,,unavailable (ValueError)
+QQQ,2766,0.9999999998393305,1.2361068142396903e-06,ok,,,unavailable (ValueError)
+IWM,2766,0.9999999998572443,1.221243121740656e-06,ok,,,unavailable (ValueError)
+DIA,2766,0.9999999992099813,2.2188596355832146e-06,ok,,,unavailable (ValueError)

@@ -46,7 +46,7 @@ ETF_UNIVERSE = [
 
 OHLCV_COLUMNS = ["Open", "High", "Low", "Close", "Adj Close", "Volume"]
 
-VALID_PROVIDERS = {"auto", "alpaca", "yfinance", "csv"}
+VALID_PROVIDERS = {"auto", "alpaca", "yfinance", "stooq", "csv"}
 
 
 @dataclass(frozen=True)
@@ -191,6 +191,29 @@ def _download_yfinance(ticker: str, start: str, end: str) -> pd.DataFrame:
     return _normalize_ohlcv(df, ticker)
 
 
+def _download_stooq(ticker: str, start: str, end: str) -> pd.DataFrame:
+    """Fetch daily OHLCV from Stooq (free, no key). Split-adjusted close is used
+    as Adj Close. Independent second source, used for cross-validation."""
+    import io
+    import urllib.request
+
+    symbol = f"{ticker.lower()}.us"
+    url = f"https://stooq.com/q/d/l/?s={symbol}&i=d"
+    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(request, timeout=30) as resp:  # noqa: S310 - fixed https host
+        text = resp.read().decode("utf-8")
+    df = pd.read_csv(io.StringIO(text))
+    if df.empty or "Date" not in df.columns or "Close" not in df.columns:
+        raise ValueError(f"Stooq returned no usable data for {ticker}")
+    df["Adj Close"] = df["Close"]  # Stooq close is already split-adjusted
+    df["Ticker"] = ticker
+    df["Date"] = pd.to_datetime(df["Date"])
+    df = df[(df["Date"] >= pd.Timestamp(start)) & (df["Date"] <= pd.Timestamp(end))]
+    if df.empty:
+        raise ValueError(f"Stooq returned no rows in range for {ticker}")
+    return _normalize_ohlcv(df, ticker)
+
+
 def download_ticker(
     ticker: str,
     start: str,
@@ -221,6 +244,8 @@ def download_ticker(
         except Exception as exc:  # noqa: BLE001 - fall back and keep going
             print(f"[data] Alpaca fetch failed for {ticker} ({exc}); falling back to yfinance.")
             normalized = _download_yfinance(ticker, start, end)
+    elif provider == "stooq":
+        normalized = _download_stooq(ticker, start, end)
     else:
         normalized = _download_yfinance(ticker, start, end)
 
