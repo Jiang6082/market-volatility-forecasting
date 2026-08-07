@@ -45,19 +45,39 @@ Out-of-sample over 2020–2025 (21,098 ETF-days), ranked by QLIKE (lower is bett
 
 | model | QLIKE | vs persistence |
 |-------|------:|:--|
-| mlp | 0.3104 | −34% |
+| **ensemble** | **0.2857** | **−40%** |
 | ridge | 0.3123 | −34% |
+| mlp | 0.3147 | −34% |
 | gbrt | 0.3155 | −33% |
 | har_ols | 0.3378 | −29% |
 | rolling_mean | 0.3572 | −25% |
+| garch | 0.3664 | −23% |
+| egarch | 0.3772 | −20% |
 | persistence | 0.4735 | — |
 
 The ML/econometric models decisively beat the naive baselines (Diebold–Mariano
-vs persistence: p ≈ 1e-131). The top three ML models (mlp/ridge/gbrt) have
-**overlapping bootstrap CIs** — they are statistically indistinguishable from
-one another, so no strong "deep learning wins" claim is made. Full tables and
-figures live in `reports/tables/` and `reports/figures/`; the leakage audit is
-in `AUDIT.md`.
+vs persistence p ≈ 1e-131), and GARCH/EGARCH land between the rolling-mean
+baseline and HAR — as the realized-volatility literature predicts. A geometric
+**ensemble** of ridge/gbrt/mlp is best overall. Under a **Model Confidence Set**
+(Hansen et al.), only the ensemble survives at the 90% level (the ML trio enter
+at 95%), so the honest claim is "the ensemble is best; the individual ML models
+are statistically close," not "deep learning wins." Full tables and figures are
+in `reports/tables/` and `reports/figures/`; the leakage audit is in `AUDIT.md`
+and the (educational) economic reading in `ECONOMICS.md`.
+
+### Figures
+
+Predicted vs realized (best model) and how its cumulative QLIKE loss runs below
+the persistence benchmark over time:
+
+![Predicted vs realized](reports/figures/prediction_vs_actual.png)
+![Cumulative loss difference vs persistence](reports/figures/cumulative_loss_diff.png)
+
+Calibration by predicted-volatility decile, and which feature groups the tree
+model relies on (permutation importance):
+
+![Calibration by decile](reports/figures/calibration.png)
+![GBRT permutation importance](reports/figures/permutation_importance.png)
 
 ## Prediction-time contract
 
@@ -80,9 +100,12 @@ in `AUDIT.md`.
 ## Models
 
 Baselines (persistence, rolling mean) · HAR-OLS · Ridge · gradient-boosted trees
-(HistGradientBoosting) · compact PyTorch MLP. Every model implements the same
-`fit / predict / save / load` interface and receives identical fold data;
-hyperparameters are selected only from each fold's train/validation slices.
+(HistGradientBoosting) · compact PyTorch MLP · **GARCH(1,1)/EGARCH(1,1)**
+econometric benchmarks · a geometric-mean **ensemble**. Every learned model
+implements the same `fit / predict / save / load` interface and receives
+identical fold data; hyperparameters are selected only from each fold's
+train/validation slices. Models are ranked with QLIKE, Diebold–Mariano (incl.
+HAC for multi-step), bootstrap CIs, and a Model Confidence Set.
 
 ## Validation
 
