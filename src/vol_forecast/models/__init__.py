@@ -9,6 +9,7 @@ from __future__ import annotations
 from vol_forecast.models.base import VolModel
 from vol_forecast.models.baselines import PersistenceBaseline, RollingMeanBaseline
 from vol_forecast.models.boosting import GBRTModel
+from vol_forecast.models.econometric import EGARCHModel, GARCHModel
 from vol_forecast.models.linear import HARModel, RidgeModel
 from vol_forecast.models.mlp import MLPModel
 
@@ -20,6 +21,8 @@ __all__ = [
     "RidgeModel",
     "GBRTModel",
     "MLPModel",
+    "GARCHModel",
+    "EGARCHModel",
     "build_models",
     "MODEL_FACTORIES",
 ]
@@ -55,9 +58,20 @@ MODEL_FACTORIES: dict[str, callable] = {
     "ridge": _ridge,
     "gbrt": _gbrt,
     "mlp": _mlp,
+    "garch": lambda config: GARCHModel(seed=_seed(config)),
+    "egarch": lambda config: EGARCHModel(seed=_seed(config)),
 }
 
-_DEFAULT_ENABLED = ["persistence", "rolling_mean", "har_ols", "ridge", "gbrt", "mlp"]
+_DEFAULT_ENABLED = [
+    "persistence",
+    "rolling_mean",
+    "har_ols",
+    "ridge",
+    "gbrt",
+    "mlp",
+    "garch",
+    "egarch",
+]
 
 
 def build_models(config: dict) -> list[tuple[str, VolModel]]:

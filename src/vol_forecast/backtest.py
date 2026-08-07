@@ -14,6 +14,7 @@ import json
 from pathlib import Path
 
 import joblib
+import numpy as np
 import pandas as pd
 
 from vol_forecast.dataset import build_model_frame
@@ -23,6 +24,21 @@ from vol_forecast.splits import expanding_walk_forward_splits, fold_audit_table
 
 # Context columns carried alongside predictions for later slicing.
 _REGIME_COL = "har_monthly"  # trailing 22-day realized variance (regime proxy)
+_CONTEXT_COLS = {"y_true", "regime_vol", "fold_id", "year"}
+
+
+def _add_ensemble(block: pd.DataFrame, config: dict) -> None:
+    """Add a geometric-mean ensemble of configured member models, in place."""
+    ens_cfg = config.get("models", {}).get("ensemble", {})
+    members = [m for m in ens_cfg.get("members", ["ridge", "gbrt", "mlp"]) if m in block.columns]
+    if len(members) >= 2:
+        floor = float(config.get("target", {}).get("positive_floor", 1e-12))
+        logs = np.log(np.clip(block[members].to_numpy(dtype=float), floor, None))
+        block["ensemble"] = np.exp(logs.mean(axis=1))
+
+
+def model_columns(predictions: pd.DataFrame) -> list[str]:
+    return [c for c in predictions.columns if c not in _CONTEXT_COLS]
 
 
 def _artifact_hash(model) -> str:
@@ -74,6 +90,7 @@ def walk_forward_predict(
                         "artifact_sha256": _artifact_hash(model),
                     }
                 )
+        _add_ensemble(block, config)
         records.append(block)
 
     predictions = pd.concat(records).sort_index()
@@ -83,9 +100,9 @@ def walk_forward_predict(
 
 def run_walk_forward(config: dict, force: bool = False) -> dict:
     model_df, features, target_col = build_model_frame(config, force=force)
-    model_names = [name for name, _ in build_models(config)]
     runs: list = []
     predictions = walk_forward_predict(model_df, features, target_col, config, collect_runs=runs)
+    model_names = model_columns(predictions)  # includes garch/egarch/ensemble if present
     folds = expanding_walk_forward_splits(model_df, config)
 
     # Benchmark tables (overall + per ticker), ranked by QLIKE.

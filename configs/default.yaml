@@ -97,7 +97,10 @@ training:
 # Model registry (Phases 6-7). The backtest trains the enabled models on the
 # primary target (target.primary) under the expanding walk-forward protocol.
 models:
-  enabled: [persistence, rolling_mean, har_ols, ridge, gbrt, mlp]
+  enabled: [persistence, rolling_mean, har_ols, ridge, gbrt, mlp, garch, egarch]
+  # Post-hoc geometric-mean ensemble of the (statistically tied) top models.
+  ensemble:
+    members: [ridge, gbrt, mlp]
   rolling_mean:
     source_col: har_monthly       # trailing 22-day mean of daily GK variance
   ridge:
