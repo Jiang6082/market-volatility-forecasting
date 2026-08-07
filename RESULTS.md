@@ -78,6 +78,24 @@ lower than the benchmark's.
 | egarch       |               7.2728 |                    0 |                 -12.0935 |                        0 |
 | ensemble     |             -12.9053 |                    0 |                 -30.5753 |                        0 |
 
+## Model Confidence Set (Hansen et al. 2011)
+
+Corrects for multiple comparisons: the set of models that cannot be
+distinguished from the best at the 90% level (T_max elimination, moving-block
+bootstrap over dates). Models in the 90% MCS: **ensemble**.
+
+|              |   mcs_p_value | in_mcs   |   avg_loss |   eliminated_order |
+|:-------------|--------------:|:---------|-----------:|-------------------:|
+| ensemble     |         1     | True     |   0.285704 |                  0 |
+| ridge        |         0.048 | False    |   0.312344 |                  7 |
+| mlp          |         0.048 | False    |   0.314651 |                  6 |
+| gbrt         |         0.048 | False    |   0.31552  |                  8 |
+| har_ols      |         0.047 | False    |   0.337839 |                  5 |
+| rolling_mean |         0.047 | False    |   0.357175 |                  4 |
+| garch        |         0.024 | False    |   0.366448 |                  3 |
+| egarch       |         0.002 | False    |   0.37719  |                  2 |
+| persistence  |         0     | False    |   0.473535 |                  1 |
+
 ## GBRT permutation importance (group level)
 
 Strongest feature group by QLIKE increase when permuted: **recent_volatility**.

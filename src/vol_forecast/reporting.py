@@ -18,6 +18,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from vol_forecast import evaluation as ev  # noqa: E402
+from vol_forecast import mcs as mcs_mod  # noqa: E402
 from vol_forecast import probabilistic as prob  # noqa: E402
 from vol_forecast.dataset import build_model_frame  # noqa: E402
 from vol_forecast.features import FEATURE_GROUPS  # noqa: E402
@@ -160,6 +161,14 @@ def run_evaluation(config: dict) -> dict:
     prob_tbl = prob.probabilistic_table(preds, models)
     _save_table(prob_tbl, tables_dir, "probabilistic")
 
+    rcfg = config.get("reporting", {})
+    mcs_tbl = mcs_mod.model_confidence_set(
+        mcs_mod.losses_by_date(preds, models),
+        alpha=rcfg.get("mcs_alpha", 0.10),
+        n_boot=rcfg.get("mcs_bootstrap", 1000),
+    )
+    _save_table(mcs_tbl, tables_dir, "model_confidence_set")
+
     perm = permutation_importance_gbrt(config) if "gbrt" in models else pd.DataFrame()
     if not perm.empty:
         _save_table(perm, tables_dir, "permutation_importance_gbrt")
@@ -171,7 +180,19 @@ def run_evaluation(config: dict) -> dict:
     fig_cumulative_loss_diff(preds, best, benchmark, figures_dir / "cumulative_loss_diff.png")
 
     results_md = generate_results_markdown(
-        config, preds, models, overall, boot, per_year, per_regime, dm, perm, spikes, best, prob_tbl
+        config,
+        preds,
+        models,
+        overall,
+        boot,
+        per_year,
+        per_regime,
+        dm,
+        perm,
+        spikes,
+        best,
+        prob_tbl,
+        mcs_tbl,
     )
     Path("RESULTS.md").write_text(results_md, encoding="utf-8")
 
@@ -183,6 +204,7 @@ def run_evaluation(config: dict) -> dict:
         "by_regime": per_regime,
         "diebold_mariano": dm,
         "probabilistic": prob_tbl,
+        "model_confidence_set": mcs_tbl,
         "permutation_importance": perm,
         "spikes": spikes,
         "best_model": best,
@@ -202,6 +224,7 @@ def generate_results_markdown(
     spikes,
     best,
     prob_tbl=None,
+    mcs_tbl=None,
 ) -> str:
     n_obs = len(preds)
     tickers = sorted(preds.index.get_level_values("Ticker").unique())
@@ -213,6 +236,13 @@ def generate_results_markdown(
         if prob_tbl is not None and not prob_tbl.empty
         else "_Not computed._"
     )
+    if mcs_tbl is not None and not mcs_tbl.empty:
+        in_set = [m for m in mcs_tbl.index if bool(mcs_tbl.loc[m, "in_mcs"])]
+        mcs_md = mcs_tbl.round(6).to_markdown()
+        mcs_members = ", ".join(in_set) if in_set else "(none)"
+    else:
+        mcs_md = "_Not computed._"
+        mcs_members = "n/a"
     horizon_path = Path("reports/tables/qlike_by_horizon.csv")
     if horizon_path.exists():
         horizon_md = pd.read_csv(horizon_path, index_col=0).round(6).to_markdown()
@@ -256,6 +286,14 @@ A negative statistic with small p-value means the model's QLIKE is significantly
 lower than the benchmark's.
 
 {dm.round(4).to_markdown()}
+
+## Model Confidence Set (Hansen et al. 2011)
+
+Corrects for multiple comparisons: the set of models that cannot be
+distinguished from the best at the 90% level (T_max elimination, moving-block
+bootstrap over dates). Models in the 90% MCS: **{mcs_members}**.
+
+{mcs_md}
 
 ## GBRT permutation importance (group level)
 

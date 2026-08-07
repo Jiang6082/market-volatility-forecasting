@@ -127,6 +127,8 @@ reporting:
   bootstrap_samples: 1000
   regime_quantiles: [0.33, 0.66]
   calibration_deciles: 10
+  mcs_alpha: 0.10               # Model Confidence Set confidence level (1-alpha)
+  mcs_bootstrap: 1000
 
 # Optional MLflow experiment tracking (Phase 15). No-op unless enabled and
 # mlflow is installed (pip install -e ".[tracking]").
