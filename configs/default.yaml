@@ -116,9 +116,9 @@ models:
     dropout: 0.10
     learning_rate: 0.001
     weight_decay: 0.0001
-    batch_size: 256
-    max_epochs: 150
-    patience: 20
+    batch_size: 512               # larger batch -> fewer steps/epoch (Phase 15 speedup)
+    max_epochs: 100               # early stopping usually triggers well before
+    patience: 15
     device: cpu
     seed: 0
 
@@ -127,6 +127,13 @@ reporting:
   bootstrap_samples: 1000
   regime_quantiles: [0.33, 0.66]
   calibration_deciles: 10
+
+# Optional MLflow experiment tracking (Phase 15). No-op unless enabled and
+# mlflow is installed (pip install -e ".[tracking]").
+tracking:
+  enabled: false
+  experiment: vol-forecast
+  tracking_uri: ""              # e.g. file:./mlruns or a remote MLflow server
 
 # Educational volatility-targeting study (Phase 13). NOT a trading strategy.
 economics:

@@ -155,8 +155,12 @@ def save_outputs(results: dict, config: dict) -> dict[str, Path]:
 
 
 def main(config: dict, force: bool = False) -> dict:
+    from vol_forecast.tracking import log_backtest
+
     results = run_walk_forward(config, force=force)
     paths = save_outputs(results, config)
+    if log_backtest(config, results):
+        print("Logged run to MLflow.")
     print(f"Folds: {len(results['fold_audit'])} | models: {results['model_names']}")
     print("\nWalk-forward benchmark (QLIKE / RMSE / MAE), best first:")
     print(results["benchmark_overall"].round(6).to_string())

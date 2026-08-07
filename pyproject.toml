@@ -9,6 +9,15 @@ description = "Leakage-controlled next-day realized-volatility forecasting for U
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Charles Jiang" }]
+license = { text = "MIT" }
+keywords = ["volatility", "forecasting", "quant", "walk-forward", "HAR", "GARCH", "machine-learning"]
+classifiers = [
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "License :: OSI Approved :: MIT License",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+]
 dependencies = [
   "pandas>=2.1",
   "numpy>=1.26",
@@ -28,7 +37,12 @@ data = ["yfinance>=0.2"]
 torch = ["torch>=2.1"]
 # arch provides GARCH/EGARCH estimation (Phase 11 econometric benchmarks).
 econometric = ["arch>=6.0"]
+# Optional MLflow experiment tracking (Phase 15).
+tracking = ["mlflow>=2.0"]
 dev = ["pytest>=7.4", "ruff>=0.5"]
+
+[project.urls]
+Repository = "https://github.com/Jiang6082/market-volatility-forecasting"
 
 [project.scripts]
 vol-forecast = "vol_forecast.train:main"

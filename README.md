@@ -130,6 +130,14 @@ python scripts/run_audit.py     --config configs/default.yaml   # 5. leakage/rob
 python scripts/package.py       --config configs/default.yaml   # 6. frozen results + model card + resume evidence
 ```
 
+Optional extra analyses:
+
+```bash
+python scripts/vol_targeting.py --config configs/default.yaml   # educational vol-targeting study -> ECONOMICS.md
+python scripts/multi_horizon.py --config configs/default.yaml   # 5/21-day horizon QLIKE table
+python scripts/hac_dm.py        --config configs/default.yaml   # HAC-corrected Diebold-Mariano by horizon
+```
+
 End-to-end (everything, from cached data, on CPU):
 
 ```bash
@@ -141,6 +149,20 @@ Quality gates:
 ```bash
 pytest && ruff check . && ruff format --check .
 ```
+
+### Docker
+
+```bash
+docker build -t vol-forecast .
+docker run --rm vol-forecast                                   # runs the test suite
+docker run --rm vol-forecast python scripts/reproduce.py --config configs/default.yaml
+```
+
+### Experiment tracking (optional)
+
+Set `tracking.enabled: true` in the config and install the extra
+(`pip install -e ".[tracking]"`) to log each backtest's params, metrics, and
+tables to MLflow. Disabled by default; a no-op if MLflow is absent.
 
 ## Reproducibility & integrity
 

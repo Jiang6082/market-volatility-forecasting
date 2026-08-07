@@ -1,6 +1,6 @@
 {
   "best_model": "ensemble",
-  "best_qlike": 0.2851824688627374,
+  "best_qlike": 0.2857042391660475,
   "bootstrap_ci": {
     "egarch": {
       "QLIKE": 0.37719,
@@ -8,9 +8,9 @@
       "ci_low": 0.363539
     },
     "ensemble": {
-      "QLIKE": 0.285182,
-      "ci_high": 0.305752,
-      "ci_low": 0.265716
+      "QLIKE": 0.285704,
+      "ci_high": 0.306645,
+      "ci_low": 0.266404
     },
     "garch": {
       "QLIKE": 0.366448,
@@ -28,9 +28,9 @@
       "ci_low": 0.310209
     },
     "mlp": {
-      "QLIKE": 0.310439,
-      "ci_high": 0.33204,
-      "ci_low": 0.289549
+      "QLIKE": 0.314651,
+      "ci_high": 0.337083,
+      "ci_low": 0.293072
     },
     "persistence": {
       "QLIKE": 0.473535,
@@ -48,7 +48,7 @@
       "ci_low": 0.325271
     }
   },
-  "code_sha256": "d4aacc037dc097f8f3460230dd4669877e878fd57f3b32a0357b85f63ad10b5c",
+  "code_sha256": "6713e656e03cd90cbc5dd3802557f8a68f45a4e5af689e6df02c6ad1873ea438",
   "dataset_sha256": "e56721b9e303f9aa13415b2932a314e81fe97f098a1bbccf321723347b58b55a",
   "metrics_overall": {
     "egarch": {
@@ -59,11 +59,11 @@
       "Spearman": 0.616425
     },
     "ensemble": {
-      "MAE": 0.000131,
+      "MAE": 0.000133,
       "N": 21098.0,
-      "QLIKE": 0.285182,
-      "RMSE": 0.002195,
-      "Spearman": 0.712033
+      "QLIKE": 0.285704,
+      "RMSE": 0.002207,
+      "Spearman": 0.711303
     },
     "garch": {
       "MAE": 0.000126,
@@ -87,11 +87,11 @@
       "Spearman": 0.68329
     },
     "mlp": {
-      "MAE": 0.001036,
+      "MAE": 0.001019,
       "N": 21098.0,
-      "QLIKE": 0.310439,
-      "RMSE": 0.033296,
-      "Spearman": 0.692331
+      "QLIKE": 0.314651,
+      "RMSE": 0.032489,
+      "Spearman": 0.68824
     },
     "persistence": {
       "MAE": 9e-05,

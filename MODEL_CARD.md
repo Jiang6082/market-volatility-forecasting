@@ -9,8 +9,8 @@
   positive), bounded to a generous multiple of the observed training range.
 
 ## Out-of-sample performance (from reports/tables/metrics_overall.csv)
-- QLIKE (primary): 0.285182
-- RMSE: 0.002195   MAE: 0.000131   Spearman: 0.7120
+- QLIKE (primary): 0.285704
+- RMSE: 0.002207   MAE: 0.000133   Spearman: 0.7113
 - Evaluated rows: 21,098
 
 ## Intended use & scope
@@ -28,5 +28,5 @@
 - yfinance data can be revised; replace with institutional data for production.
 
 ## Provenance
-- code_sha256: `d4aacc037dc097f8f3460230dd4669877e878fd57f3b32a0357b85f63ad10b5c`
+- code_sha256: `6713e656e03cd90cbc5dd3802557f8a68f45a4e5af689e6df02c6ad1873ea438`
 - dataset_sha256: `e56721b9e303f9aa13415b2932a314e81fe97f098a1bbccf321723347b58b55a`
